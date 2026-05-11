@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.env.local
+.env.*.local
+*.local
+
+# Worker
+worker/node_modules/
+worker/.wrangler/
+
+# OS
+.DS_Store
+Thumbs.db
