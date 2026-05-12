@@ -1,8 +1,9 @@
 import { useState } from 'react'
+import { detectCategory } from '../../lib/categoryUtils'
 
 function Favicon({ src, emoji }) {
   const [broken, setBroken] = useState(false)
-  if (!src || broken) return <span className="text-base">{emoji || '📰'}</span>
+  if (!src || broken) return <span className="text-xl">{emoji || '📰'}</span>
   return (
     <img
       src={src}
@@ -14,29 +15,30 @@ function Favicon({ src, emoji }) {
 }
 
 export default function SourceCard({ source, onRemove }) {
+  const category = source.category || detectCategory(source)
+
   return (
-    <div className="bg-card rounded-card shadow-card px-4 py-3 flex items-center gap-3">
-      {/* Indicateur couleur */}
-      <div
+    <div className="bg-card rounded-card shadow-card px-4 py-3 flex items-center gap-3 border border-white/[0.04]">
+      <span
         className="w-2 h-2 rounded-full flex-shrink-0"
-        style={{ backgroundColor: source.color }}
+        style={{ backgroundColor: source.color || '#3EB9A8' }}
       />
 
-      {/* Favicon */}
       <Favicon src={source.favicon} emoji={source.emoji} />
 
-      {/* Infos */}
       <div className="flex-1 min-w-0">
         <p className="text-sm font-medium text-primary truncate">{source.title}</p>
-        <p className="text-[11px] text-secondary">
-          {source.type === 'youtube' ? '🎬 YouTube' : '📰 RSS'}
-        </p>
+        <div className="flex items-center gap-1.5 mt-0.5">
+          <span className="text-[10px] text-secondary">
+            {source.type === 'youtube' ? '🎬 YouTube' : '📰 RSS'}
+          </span>
+          <span className="text-[10px] text-accent2">· {category}</span>
+        </div>
       </div>
 
-      {/* Supprimer */}
       <button
         onClick={() => onRemove(source.id)}
-        className="text-secondary hover:text-red-500 transition-colors text-xl leading-none px-1 flex-shrink-0"
+        className="text-secondary hover:text-red-400 transition-colors text-xl leading-none px-1 flex-shrink-0"
         aria-label="Supprimer la source"
       >
         ×

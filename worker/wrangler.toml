@@ -2,8 +2,7 @@ name = "signal-worker"
 main = "src/index.js"
 compatibility_date = "2024-09-23"
 
-# KV Namespace — rempli après l'étape 1-B ci-dessous
-# [[kv_namespaces]]
-# binding = "SIGNAL_KV"
-# id = "8e82b4a486dc405ebcb305e2dfbe07b6"
-# preview_id = "9305c8b0aaae4a3e975a9b1a795aba8a"
+[[kv_namespaces]]
+binding    = "SIGNAL_KV"
+id         = "8e82b4a486dc405ebcb305e2dfbe07b6"
+preview_id = "9305c8b0aaae4a3e975a9b1a795aba8a"

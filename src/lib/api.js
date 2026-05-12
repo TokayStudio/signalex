@@ -1,4 +1,6 @@
-const BASE = import.meta.env.VITE_WORKER_URL || 'http://localhost:8787'
+const BASE = import.meta.env.DEV
+  ? (import.meta.env.VITE_WORKER_URL || 'http://localhost:8787')
+  : ''
 
 export async function detectSource(url) {
   const res = await fetch(`${BASE}/detect?url=${encodeURIComponent(url)}`)

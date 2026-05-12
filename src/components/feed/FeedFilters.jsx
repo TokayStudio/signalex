@@ -1,13 +1,12 @@
 export default function FeedFilters({ sources, active, onChange }) {
   return (
     <div className="flex gap-2 overflow-x-auto no-scrollbar px-4 py-3">
-      {/* Chip "Tout" */}
       <button
         onClick={() => onChange('all')}
         className={`flex-shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium transition-all ${
           active === 'all'
-            ? 'bg-primary text-white'
-            : 'bg-card text-secondary shadow-card'
+            ? 'bg-accent text-white'
+            : 'bg-muted text-secondary'
         }`}
       >
         Tout
@@ -17,11 +16,11 @@ export default function FeedFilters({ sources, active, onChange }) {
         <button
           key={source.id}
           onClick={() => onChange(source.id)}
-          className="flex-shrink-0 flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium transition-all shadow-card"
+          className="flex-shrink-0 flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium transition-all"
           style={
             active === source.id
-              ? { backgroundColor: source.color || '#007AFF', color: '#fff' }
-              : { backgroundColor: '#fff', color: '#8E8E93' }
+              ? { backgroundColor: source.color || '#3EB9A8', color: '#fff' }
+              : { backgroundColor: '#2C4A40', color: 'rgba(255,255,255,0.55)' }
           }
         >
           <span>{source.emoji}</span>

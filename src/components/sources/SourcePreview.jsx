@@ -1,15 +1,14 @@
 import { useState } from 'react'
+import { detectCategory, ALL_CATEGORIES } from '../../lib/categoryUtils'
 
-function Favicon({ src, emoji, size = 10 }) {
+function Favicon({ src, emoji }) {
   const [broken, setBroken] = useState(false)
-  if (!src || broken) {
-    return <span className={`text-${size === 10 ? '2xl' : 'xl'}`}>{emoji || '📰'}</span>
-  }
+  if (!src || broken) return <span className="text-2xl">{emoji || '📰'}</span>
   return (
     <img
       src={src}
       alt=""
-      className={`w-${size} h-${size} rounded-lg object-cover`}
+      className="w-10 h-10 rounded-xl object-cover"
       onError={() => setBroken(true)}
     />
   )
@@ -19,17 +18,19 @@ function relativeTime(iso) {
   if (!iso) return ''
   const diff = Date.now() - new Date(iso).getTime()
   const h = Math.floor(diff / 3_600_000)
-  if (h < 1) return 'il y a moins d\'1h'
+  if (h < 1)  return 'il y a moins d\'1h'
   if (h < 24) return `il y a ${h}h`
   return `il y a ${Math.floor(h / 24)}j`
 }
 
 export default function SourcePreview({ source, onAdd, onCancel }) {
+  const [category, setCategory] = useState(source.category || detectCategory(source))
+
   return (
-    <div className="bg-card rounded-card shadow-card-md p-4 space-y-4 fade-up">
-      {/* En-tête */}
+    <div className="bg-card rounded-card shadow-card p-4 space-y-4 fade-up border border-white/[0.04]">
+      {/* Header */}
       <div className="flex items-start gap-3">
-        <Favicon src={source.favicon} emoji={source.emoji} size={10} />
+        <Favicon src={source.favicon} emoji={source.emoji} />
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
             <h3 className="font-syne font-bold text-base text-primary truncate">
@@ -37,7 +38,7 @@ export default function SourcePreview({ source, onAdd, onCancel }) {
             </h3>
             <span
               className="text-[10px] font-medium px-2 py-0.5 rounded-full text-white flex-shrink-0"
-              style={{ backgroundColor: source.type === 'youtube' ? '#FF3B30' : '#007AFF' }}
+              style={{ backgroundColor: source.type === 'youtube' ? '#FF3B30' : '#3EB9A8' }}
             >
               {source.type === 'youtube' ? 'YouTube' : 'RSS'}
             </span>
@@ -48,7 +49,30 @@ export default function SourcePreview({ source, onAdd, onCancel }) {
         </div>
       </div>
 
-      {/* Aperçu des derniers contenus */}
+      {/* Category picker */}
+      <div>
+        <p className="text-[11px] font-medium text-secondary uppercase tracking-wider mb-2">
+          Catégorie
+        </p>
+        <div className="flex flex-wrap gap-2">
+          {ALL_CATEGORIES.map(cat => (
+            <button
+              key={cat}
+              onClick={() => setCategory(cat)}
+              className="px-3 py-1 rounded-full text-xs font-medium transition-all"
+              style={
+                category === cat
+                  ? { backgroundColor: '#3EB9A8', color: '#fff' }
+                  : { backgroundColor: '#2C4A40', color: 'rgba(255,255,255,0.55)' }
+              }
+            >
+              {cat}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Sample items */}
       {source.sampleItems?.length > 0 && (
         <div className="space-y-2">
           <p className="text-[11px] font-medium text-secondary uppercase tracking-wider">
@@ -61,18 +85,16 @@ export default function SourcePreview({ source, onAdd, onCancel }) {
                   <img
                     src={item.thumbnail}
                     alt=""
-                    className="w-12 h-9 rounded-lg object-cover flex-shrink-0 bg-bg"
+                    className="w-12 h-9 rounded-lg object-cover flex-shrink-0 bg-muted"
                   />
                 ) : (
-                  <div className="w-12 h-9 rounded-lg bg-bg flex-shrink-0" />
+                  <div className="w-12 h-9 rounded-lg bg-muted flex-shrink-0" />
                 )}
                 <div className="flex-1 min-w-0">
                   <p className="text-xs text-primary font-medium line-clamp-2 leading-snug">
                     {item.title}
                   </p>
-                  <p className="text-[10px] text-secondary mt-0.5">
-                    {relativeTime(item.pubDate)}
-                  </p>
+                  <p className="text-[10px] text-secondary mt-0.5">{relativeTime(item.pubDate)}</p>
                 </div>
               </li>
             ))}
@@ -84,16 +106,15 @@ export default function SourcePreview({ source, onAdd, onCancel }) {
       <div className="flex gap-2 pt-1">
         <button
           onClick={onCancel}
-          className="flex-1 py-3 rounded-xl text-sm font-medium text-secondary bg-bg transition-all active:scale-95"
+          className="flex-1 py-3 rounded-xl text-sm font-medium text-secondary bg-muted transition-all active:scale-95"
         >
           Annuler
         </button>
         <button
-          onClick={() => onAdd(source)}
-          className="flex-2 flex-grow py-3 rounded-xl text-sm font-medium text-white transition-all active:scale-95"
-          style={{ backgroundColor: source.type === 'youtube' ? '#FF3B30' : '#007AFF' }}
+          onClick={() => onAdd({ ...source, category })}
+          className="flex-[2] py-3 rounded-xl text-sm font-medium text-white bg-accent transition-all active:scale-95"
         >
-          ＋ Ajouter cette source
+          ＋ Ajouter
         </button>
       </div>
     </div>

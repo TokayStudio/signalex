@@ -27,11 +27,18 @@ export function AuthProvider({ children }) {
 
   const signIn = async (email) => {
     if (!isSupabaseEnabled) throw new Error('Supabase non configuré')
-    const { error } = await supabase.auth.signInWithOtp({
-      email,
-      options: { emailRedirectTo: window.location.origin },
-    })
+    const { error } = await supabase.auth.signInWithOtp({ email })
     if (error) throw error
+  }
+
+  const verifyOtp = async (email, token) => {
+    if (!isSupabaseEnabled) throw new Error('Supabase non configuré')
+    // Try both types — Supabase sends magiclink tokens via signInWithOtp
+    for (const type of ['magiclink', 'email']) {
+      const { data, error } = await supabase.auth.verifyOtp({ email, token, type })
+      if (!error && data.session) return
+    }
+    throw new Error('Code incorrect ou expiré — demande un nouveau code')
   }
 
   const signOut = async () => {
@@ -41,7 +48,7 @@ export function AuthProvider({ children }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user, loading, signIn, signOut, isSupabaseEnabled }}>
+    <AuthContext.Provider value={{ user, loading, signIn, verifyOtp, signOut, isSupabaseEnabled }}>
       {children}
     </AuthContext.Provider>
   )

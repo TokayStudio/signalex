@@ -8,12 +8,26 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['icon.svg', 'icon-192.png', 'icon-512.png'],
+      workbox: {
+        navigateFallback: '/index.html',
+        navigateFallbackDenylist: [/^\/detect/, /^\/rss/, /^\/metadata/],
+        runtimeCaching: [
+          {
+            urlPattern: /\/(detect|rss|metadata)/,
+            handler: 'NetworkOnly',
+          },
+          {
+            urlPattern: /^https:\/\/.*\.supabase\.co\/.*/,
+            handler: 'NetworkOnly',
+          },
+        ],
+      },
       manifest: {
-        name: 'Signal',
-        short_name: 'Signal',
+        name: 'Jungle',
+        short_name: 'Jungle',
         description: 'Ton feed de médias indépendants',
-        theme_color: '#007AFF',
-        background_color: '#F5F5F7',
+        theme_color: '#1E201F',
+        background_color: '#1E201F',
         display: 'standalone',
         orientation: 'portrait',
         start_url: '/',

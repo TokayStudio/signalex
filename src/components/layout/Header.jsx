@@ -1,48 +1,55 @@
 import { useState } from 'react'
-import { useAuth }       from '../../contexts/AuthContext'
-import AuthModal         from '../auth/AuthModal'
-import SyncIndicator     from './SyncIndicator'
+import { Link }     from 'react-router-dom'
+import { useAuth }  from '../../contexts/AuthContext'
+import AuthModal    from '../auth/AuthModal'
 
-export default function Header() {
+export default function Header({ onBurger }) {
   const { user, loading } = useAuth()
   const [modalOpen, setModalOpen] = useState(false)
 
-  const initial = user?.email?.[0]?.toUpperCase() ?? null
-
   return (
     <>
-      <header className="sticky top-0 z-40 glass border-b border-black/5">
+      <header className="sticky top-0 z-40 glass border-b border-white/5">
         <div className="flex items-center justify-between h-14 px-4 max-w-lg mx-auto">
+          {/* Burger button */}
+          <button
+            onClick={onBurger}
+            className="w-9 h-9 flex flex-col items-center justify-center gap-[5px] rounded-xl hover:bg-muted/60 transition-colors"
+            aria-label="Menu"
+          >
+            <span className="w-5 h-[2px] bg-primary rounded-full" />
+            <span className="w-4 h-[2px] bg-primary/60 rounded-full self-start ml-2" />
+            <span className="w-5 h-[2px] bg-primary rounded-full" />
+          </button>
+
           {/* Logo */}
           <span className="font-syne font-extrabold text-xl text-primary tracking-tight">
-            Signal
+            🌿 Jungle
           </span>
 
-          {/* Centre : indicateur de sync */}
-          <SyncIndicator />
-
-          {/* Droite : bouton compte */}
+          {/* Right: profile */}
           {!loading && (
-            <button
-              onClick={() => setModalOpen(true)}
-              className="flex items-center gap-2 transition-all active:scale-95"
-            >
-              {user ? (
-                <div className="w-8 h-8 rounded-full bg-accent flex items-center justify-center relative">
-                  <span className="text-white font-syne font-bold text-sm">{initial}</span>
-                  <span
-                    className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border-2 border-card"
-                    style={{ backgroundColor: '#34C759' }}
-                  />
-                </div>
-              ) : (
-                <div className="flex items-center gap-1.5 bg-bg px-3 py-1.5 rounded-full">
-                  <span className="text-sm">👤</span>
-                  <span className="text-xs font-medium text-secondary">Connexion</span>
-                </div>
-              )}
-            </button>
+            user ? (
+              <Link
+                to="/profile"
+                className="w-9 h-9 rounded-full bg-accent2 flex items-center justify-center relative transition-all active:scale-95"
+              >
+                <span className="text-white font-syne font-bold text-sm">
+                  {user.email?.[0]?.toUpperCase() ?? '?'}
+                </span>
+                <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border-2 border-bg bg-nature" />
+              </Link>
+            ) : (
+              <button
+                onClick={() => setModalOpen(true)}
+                className="flex items-center gap-1.5 bg-muted px-3 py-1.5 rounded-full transition-all active:scale-95"
+              >
+                <span className="text-xs font-medium text-secondary">Connexion</span>
+              </button>
+            )
           )}
+
+          {loading && <div className="w-9 h-9" />}
         </div>
       </header>
 
